@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AKAI Billing">
+<title>AKAI Distributors · Dealer Billing</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<style>
+:root{
+  --ink:#0B1220;--ink2:#1E293B;--ink3:#334155;--muted:#64748B;--line:#E5E9F0;--bg:#F3F5F9;--card:#FFFFFF;
+  --red:#D7192A;--red2:#B3101F;--redbg:#FDECEE;--green:#15803D;--greenbg:#E8F6EE;--wa:#1FAF57;--amber:#B45309;--amberbg:#FEF3E2;
+  --r:16px;--sh:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.05);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit;color:inherit}
+input::placeholder{color:#9AA5B5}
+.hidden{display:none!important}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;font-weight:650;font-size:15.5px;transition:transform .08s,background .15s,opacity .15s;user-select:none}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--red);color:#fff;box-shadow:0 6px 16px rgba(215,25,42,.28)}
+.btn-primary:active{background:var(--red2)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-wa{background:var(--wa);color:#fff;box-shadow:0 6px 16px rgba(31,175,87,.28)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink3)}
+.icon-btn:active{background:rgba(0,0,0,.06)}
+.icon-btn.sm{width:34px;height:34px}
+.icon-btn.light{color:#fff;background:rgba(255,255,255,.12)}
+.link-btn{color:var(--red);font-weight:600;font-size:13px;padding:4px 6px;margin-left:auto}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;background:radial-gradient(1200px 500px at 50% -10%,#1d2a44 0,#0B1220 60%) fixed}
+.login-wrap{width:100%;max-width:420px}
+.brand-lg{text-align:center;color:#fff;letter-spacing:.32em;font-weight:800;font-size:13px;text-transform:uppercase;opacity:.9}
+.brand-lg .b1{display:block;font-size:42px;letter-spacing:.18em;margin-bottom:2px}
+.brand-lg .b1 i{color:var(--red);font-style:normal}
+.login-sub{text-align:center;color:#94A3B8;margin:10px 0 22px;font-size:14px}
+.login-card{background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.login-card h2{font-size:20px}
+.login-card .muted{margin:4px 0 16px;font-size:13.5px}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:12.5px;font-weight:600;color:var(--ink3);margin-bottom:6px}
+.inp,.fld input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;outline:none;transition:border .15s,box-shadow .15s}
+.inp:focus,.fld input:focus{border-color:var(--ink2);box-shadow:0 0 0 3px rgba(30,41,59,.08)}
+.ph{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;height:48px;overflow:hidden}
+.ph:focus-within{border-color:var(--ink2);box-shadow:0 0 0 3px rgba(30,41,59,.08)}
+.ph span{padding:0 4px 0 14px;color:var(--muted);font-weight:600}
+.ph input{border:0!important;box-shadow:none!important;height:100%;padding-left:6px;outline:none;width:100%;background:transparent}
+.foot{text-align:center;color:#64748B;font-size:12px;margin-top:18px}
+
+/* ---------- app shell ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 0}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+.top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.brand-sm{font-size:11px;letter-spacing:.26em;font-weight:700;color:#CBD5E1;text-transform:uppercase}
+.brand-sm b{color:#fff}.brand-sm i{color:#FF4757;font-style:normal}
+.dealer-name{font-size:21px;font-weight:750;margin-top:3px;line-height:1.2;word-break:break-word}
+.dealer-meta{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:#E2E8F0;letter-spacing:.03em}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#CBD5E1}
+.sync:before{content:"";width:7px;height:7px;border-radius:50%;background:#22C55E}
+.sync.busy:before{background:#FBBF24;animation:pulse 1s infinite}
+.sync.pend:before{background:#FBBF24}
+.sync.off:before{background:#94A3B8}
+.sync.demo:before{background:#60A5FA}
+@keyframes pulse{50%{opacity:.3}}
+.top .icon-btn{color:#fff}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tab{flex:1;height:42px;font-weight:650;color:#94A3B8;border-bottom:2.5px solid transparent;font-size:14.5px}
+.tab.on{color:#fff;border-color:var(--red)}
+.tab .cnt{font-size:11px;background:rgba(255,255,255,.14);padding:1px 7px;border-radius:999px;margin-left:4px}
+main .wrap{padding-top:12px;padding-bottom:calc(110px + var(--safe-b))}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px;border:1px solid #EEF1F6}
+.card-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.pill{font-size:11.5px;background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px;letter-spacing:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .fld{margin:0}
+@media(max-width:380px){.grid2{grid-template-columns:1fr}}
+
+.today{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink3);background:#fff;border:1px solid #EEF1F6;border-radius:12px;padding:9px 12px;margin-bottom:12px}
+.today b{color:var(--ink)}
+
+.scan-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.scan-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--ink);color:#fff;text-align:left;box-shadow:0 8px 20px rgba(11,18,32,.18);position:relative;overflow:hidden;transition:transform .08s}
+.scan-tile:active{transform:scale(.98)}
+.scan-tile.spare{background:#fff;color:var(--ink);border:1.5px solid var(--ink);box-shadow:var(--sh)}
+.scan-tile .ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;margin-bottom:8px}
+.scan-tile.spare .ico{background:var(--ink)}
+.scan-tile b{font-size:15.5px}
+.scan-tile small{font-size:12px;opacity:.7}
+
+.search{position:relative;margin-bottom:12px}
+.search .si{position:absolute;left:13px;top:14px;color:var(--muted)}
+.search input{padding-left:40px;padding-right:76px}
+.search .go{position:absolute;right:6px;top:6px;height:36px;padding:0 12px;border-radius:9px;background:var(--ink);color:#fff;font-weight:600;font-size:13.5px}
+.sugg{position:absolute;left:0;right:0;top:52px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(15,23,42,.14);z-index:15;max-height:300px;overflow:auto}
+.sg{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #F1F4F8;width:100%;text-align:left}
+.sg:last-child{border:0}.sg:active{background:#F6F8FB}
+.sg .n{font-weight:600;font-size:14px}.sg .s{font-size:12px;color:var(--muted)}.sg .p{font-weight:700;white-space:nowrap}
+
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 10px;color:var(--muted)}
+.empty svg{width:34px;height:34px;color:#B8C2D1}.empty b{color:var(--ink3)}.empty span{font-size:13px;max-width:260px}
+.it{display:flex;gap:10px;padding:12px 0;border-top:1px solid #F0F2F6;animation:pop .18s ease-out}
+.it:first-child{border-top:0;padding-top:2px}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.it-main{flex:1;min-width:0}
+.it-name{font-weight:650;font-size:14.5px;line-height:1.3}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.tag.P{background:var(--redbg);color:var(--red2)}.tag.S{background:#E8EDF5;color:var(--ink2)}
+.it-sub{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-all}
+.it-ctl{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.mrp{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.mrp input{width:92px;height:34px;border:1.5px solid var(--line);border-radius:9px;padding:0 8px;font-weight:650;color:var(--ink);outline:none}
+.mrp input:focus{border-color:var(--ink2)}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;height:34px;overflow:hidden}
+.stepper button{width:32px;height:100%;font-size:18px;font-weight:600;color:var(--ink2)}
+.stepper button:active{background:#F1F4F8}
+.stepper span{min-width:26px;text-align:center;font-weight:700}
+.qty1{font-size:12px;color:var(--muted);font-weight:600}
+.it-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
+.it-amt{font-weight:750;font-size:15px;white-space:nowrap}
+
+.seg{display:inline-flex;margin-left:auto;background:#EEF1F6;border-radius:9px;padding:3px}
+.seg button{min-width:40px;height:28px;border-radius:7px;font-weight:700;font-size:13.5px;color:var(--muted);letter-spacing:0}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.disc-row{display:flex;gap:8px;align-items:center}
+.disc-row .inp{width:110px;flex:none;font-weight:700;font-size:17px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);font-weight:650;font-size:13px;white-space:nowrap;background:#fff}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dinfo{margin-top:8px;font-size:13px;color:var(--green);font-weight:600;min-height:18px}
+
+.paybar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 0 calc(10px + var(--safe-b))}
+.paybar .wrap{display:flex;align-items:center;gap:12px}
+.pb-l{flex:1;min-width:0}
+.pb-net{font-size:23px;font-weight:800;letter-spacing:-.01em}
+.pb-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paybar .btn{flex:none;padding:0 20px;height:52px}
+
+/* history */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid #EEF1F6;border-radius:14px;padding:11px;box-shadow:var(--sh)}
+.stat small{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.stat b{display:block;font-size:17px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hday{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 8px}
+.hrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #EEF1F6;border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:var(--sh)}
+.hrow:active{background:#F8FAFC}
+.hav{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:750;flex:none}
+.hm{flex:1;min-width:0}.hm b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm span{font-size:12px;color:var(--muted)}
+.ha{text-align:right}.ha b{display:block}.ha span{font-size:11px;font-weight:600}
+.ok-t{color:var(--green)}.pend-t{color:var(--amber)}
+
+/* modals */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(11,18,32,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + var(--safe-b));max-height:92vh;overflow:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-h b{font-size:17px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:13px 6px;border-bottom:1px solid #F1F4F8;text-align:left;font-weight:600}
+.mi:last-child{border:0}.mi small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.mi .mi-i{width:38px;height:38px;border-radius:11px;background:#F1F4F8;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+.mi.danger{color:var(--red2)}.mi.danger .mi-i{background:var(--redbg);color:var(--red2)}
+.tg{margin-left:auto;width:46px;height:28px;border-radius:999px;background:#CBD5E1;position:relative;transition:background .15s;flex:none}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--green)}.tg.on:after{left:21px}
+.dcard{background:var(--ink);color:#fff;border-radius:16px;padding:14px;margin-bottom:8px}
+.dcard b{font-size:17px;display:block}.dcard span{font-size:12.5px;color:#CBD5E1}
+
+.pk-list{max-height:40vh;overflow:auto;margin:8px 0 12px;border:1px solid var(--line);border-radius:12px}
+.pk-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#F1F4F8;padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+.manual{border-top:1px dashed var(--line);padding-top:12px}
+.manual .grid3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* full-screen bill modal & viewer */
+.full{position:fixed;inset:0;z-index:60;background:#E9EDF3;display:flex;flex-direction:column}
+.bm-head{background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px}
+.bm-head .t{flex:1}.bm-head b{display:block;font-size:16px}.bm-head small{color:#CBD5E1;font-size:12px}
+.bm-head .icon-btn{color:#fff}
+.okb{display:inline-flex;align-items:center;gap:5px;background:rgba(34,197,94,.16);color:#86EFAC;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px}
+.bm-body{flex:1;overflow:auto;padding:14px}
+.bill-fit{margin:0 auto;max-width:720px;position:relative;overflow:hidden}
+.bill-fit>.bill{transform-origin:top left;box-shadow:0 10px 30px rgba(15,23,42,.15)}
+.bm-actions{background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + var(--safe-b))}
+.bm-actions .in{max-width:560px;margin:0 auto}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.row4 button,.row2 button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:650;color:var(--ink2);padding:9px 4px;border-radius:12px;background:#F3F5F9}
+.row4 button:active,.row2 button:active{background:#E6EAF0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 button{flex-direction:row;justify-content:center;height:48px;font-size:14.5px}
+
+/* scanner */
+.scan{position:fixed;inset:0;z-index:70;background:#000;color:#fff;display:flex;flex-direction:column}
+.scan-top{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;gap:10px}
+.smode{display:inline-flex;background:rgba(255,255,255,.12);border-radius:11px;padding:3px}
+.smode button{height:34px;padding:0 14px;border-radius:9px;font-weight:700;font-size:13.5px;color:#CBD5E1}
+.smode button.on{background:#fff;color:var(--ink)}
+#reader{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#reader video{width:100%!important;height:auto!important}
+#pick{z-index:80}
+#reader img[alt="Info icon"],#reader__dashboard{display:none!important}
+.scan-hint{text-align:center;font-size:13px;color:#CBD5E1;padding:10px}
+.scan-bottom{padding:0 14px calc(14px + var(--safe-b));max-width:560px;width:100%;margin:0 auto}
+.scan-last{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:10px;min-height:42px;display:flex;align-items:center;gap:8px}
+.scan-last.flash{background:rgba(34,197,94,.25)}
+.scan-last.warn{background:rgba(245,158,11,.25)}
+.torch.on{background:#FBBF24;color:#000}
+
+/* toast */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,440px)}
+.tst{background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,.25);animation:tin .2s ease-out;text-align:center}
+.tst.warn{background:#92400E}.tst.ok{background:var(--green)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+
+/* blocked */
+.center-msg{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px;background:var(--ink);color:#fff}
+.center-msg p{color:#CBD5E1;max-width:320px}
+
+/* =================== E-BILL (edit the look here) =================== */
+.bill{width:720px;background:#fff;color:#0B1220;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;line-height:1.45;position:relative}
+.bill .bh{display:flex;justify-content:space-between;gap:20px;padding:26px 30px 18px;border-top:7px solid #D7192A}
+.bill .bn{font-size:28px;font-weight:800;letter-spacing:.02em;line-height:1.1}
+.bill .bn i{color:#D7192A;font-style:normal}
+.bill .btag{font-size:11.5px;color:#475569;margin-top:3px;font-weight:600;letter-spacing:.02em}
+.bill .badr{font-size:11.5px;color:#475569;margin-top:8px;max-width:330px}
+.bill .bt{text-align:right}
+.bill .bt h3{font-size:20px;letter-spacing:.22em;font-weight:800;color:#0B1220}
+.bill .bt table{margin-left:auto;margin-top:8px;font-size:12px;border-collapse:collapse}
+.bill .bt td{padding:2px 0 2px 12px}.bill .bt td:first-child{color:#64748B}
+.bill .bt td:last-child{font-weight:700;text-align:right}
+.bill .parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 30px 16px}
+.bill .pb{border:1px solid #E2E8F0;border-radius:10px;padding:11px 13px;background:#F8FAFC}
+.bill .pb small{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:#D7192A;text-transform:uppercase;margin-bottom:4px}
+.bill .pb b{font-size:14.5px;display:block}
+.bill .pb span{font-size:12px;color:#475569}
+.bill table.items{width:calc(100% - 60px);margin:0 30px;border-collapse:collapse}
+.bill .items th{background:#0B1220;color:#fff;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:9px 8px;text-align:left}
+.bill .items th:first-child{border-radius:7px 0 0 7px}.bill .items th:last-child{border-radius:0 7px 7px 0}
+.bill .items td{padding:10px 8px;border-bottom:1px solid #EEF1F5;vertical-align:top}
+.bill .items .c{text-align:center}.bill .items .r{text-align:right;white-space:nowrap}
+.bill .items .in{font-weight:700;font-size:13px}.bill .items .id{font-size:11px;color:#64748B;margin-top:2px}
+.bill .items .b{font-weight:800}
+.bill .items .dc{color:#15803D}
+.bill .sum{display:flex;justify-content:space-between;gap:20px;padding:16px 30px 6px}
+.bill .words{flex:1;font-size:12px;color:#334155}
+.bill .words b{display:block;font-size:10px;letter-spacing:.12em;color:#64748B;text-transform:uppercase;margin-bottom:3px}
+.bill .save{display:inline-block;margin-top:10px;background:#E8F6EE;color:#15803D;font-weight:800;font-size:12.5px;padding:6px 10px;border-radius:7px}
+.bill .tot{width:270px;font-size:13px;border-collapse:collapse}
+.bill .tot td{padding:5px 0}.bill .tot td:last-child{text-align:right;font-weight:700}
+.bill .tot .dc td{color:#15803D}
+.bill .tot .net td{background:#D7192A;color:#fff;font-size:17px;font-weight:800;padding:10px 12px}
+.bill .tot .net td:first-child{border-radius:8px 0 0 8px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.bill .tot .net td:last-child{border-radius:0 8px 8px 0}
+.bill .notes{padding:14px 30px 0;font-size:11px;color:#64748B}
+.bill .notes li{margin-left:15px}
+.bill .sign{display:flex;justify-content:space-between;align-items:flex-end;padding:22px 30px 18px}
+.bill .thx{font-size:15px;font-weight:800;color:#0B1220}
+.bill .thx span{display:block;font-size:11px;color:#64748B;font-weight:500;margin-top:2px}
+.bill .sg2{text-align:center;font-size:11px;color:#475569}
+.bill .sg2 b{display:block;font-size:12.5px;color:#0B1220;margin-bottom:22px}
+.bill .sg2 div{border-top:1px solid #94A3B8;padding-top:4px;min-width:170px}
+.bill .bf{background:#0B1220;color:#CBD5E1;font-size:10.5px;text-align:center;padding:8px;letter-spacing:.04em}
+
+/* viewer */
+.vw-top{background:var(--ink);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.vw-body{padding:14px 12px 120px}
+.vw-actions{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + var(--safe-b))}
+.vw-actions .in{max-width:560px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN (shown once per phone) ============ -->
+<div id="login" class="login hidden">
+  <div class="login-wrap">
+    <div class="brand-lg"><span class="b1">AKAI</span>Distributors</div>
+    <p class="login-sub">Dealer Billing Portal</p>
+    <form id="loginForm" class="login-card" autocomplete="on" novalidate>
+      <h2>Dealer Login</h2>
+      <p class="muted">One-time login — you will stay signed in on this phone.</p>
+      <label class="fld"><span>Dealer / Shop Name</span><input id="lgName" autocomplete="organization" placeholder="e.g. Sharma Electronics"></label>
+      <label class="fld"><span>Dealer Code</span><input id="lgCode" autocapitalize="characters" placeholder="e.g. D101"></label>
+      <label class="fld"><span>Mobile Number</span><div class="ph"><span>+91</span><input id="lgPhone" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div></label>
+      <button class="btn btn-primary btn-block" type="submit" style="margin-top:6px">Continue</button>
+    </form>
+    <p class="foot">© AKAI Distributors · Secure dealer access</p>
+  </div>
+</div>
+
+<!-- ============ BLOCKED ============ -->
+<div id="blocked" class="center-msg hidden">
+  <div class="brand-sm">AKAI <b>DISTRIBUTORS</b></div>
+  <h2>Access paused</h2>
+  <p>Your billing access has been paused by AKAI Distributors. Please contact your distributor.</p>
+  <button class="btn btn-ghost" onclick="location.reload()">Try again</button>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="wrap">
+      <div class="top-row">
+        <div style="min-width:0">
+          <div class="brand-sm">AKAI <b>DISTRIBUTORS</b></div>
+          <div class="dealer-name" id="hdName">—</div>
+          <div class="dealer-meta"><span class="chip" id="hdCode"></span><span class="sync" id="syncChip"></span></div>
+        </div>
+        <button class="icon-btn" id="menuBtn" aria-label="Menu"></button>
+      </div>
+      <nav class="tabs">
+        <button class="tab on" data-view="bill">New Bill</button>
+        <button class="tab" data-view="history">My Bills <span class="cnt" id="tabCnt">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- NEW BILL -->
+      <section id="vBill">
+        <div class="today"><span>Today</span><span><b id="tdBills">0</b> bills · <b id="tdSales">₹0</b></span></div>
+
+        <div class="card">
+          <div class="card-h">Customer</div>
+          <div class="grid2">
+            <label class="fld"><span>Customer Name</span><input id="cName" autocomplete="off" placeholder="Full name"></label>
+            <label class="fld"><span>Mobile Number</span><div class="ph"><span>+91</span><input id="cPhone" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10 digits"></div></label>
+          </div>
+        </div>
+
+        <div class="scan-row">
+          <button class="scan-tile" data-scan="P"><span class="ico" data-ic="tv"></span><b>Scan Product</b><small>TV · Appliances</small></button>
+          <button class="scan-tile spare" data-scan="S"><span class="ico" data-ic="cpu"></span><b>Scan Spare Part</b><small>Remote · Board · Parts</small></button>
+        </div>
+
+        <div class="search">
+          <span class="si" data-ic="search"></span>
+          <input id="q" class="inp" placeholder="Type code, model or item name" autocomplete="off" enterkeyhint="go">
+          <button class="go" id="qGo">Add</button>
+          <div id="sugg" class="sugg hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">Items <span class="pill" id="itCnt">0</span><button class="link-btn" id="clearBtn">Clear all</button></div>
+          <div id="items"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">Discount on MRP
+            <div class="seg" id="dSeg"><button data-t="%" class="on">%</button><button data-t="₹">₹</button></div>
+          </div>
+          <div class="disc-row">
+            <input id="dVal" class="inp" inputmode="decimal" placeholder="0">
+            <div class="chips" id="dChips"></div>
+          </div>
+          <div class="dinfo" id="dInfo"></div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="vHistory" class="hidden">
+        <div class="stats">
+          <div class="stat"><small>Today</small><b id="hsToday">₹0</b></div>
+          <div class="stat"><small>This Month</small><b id="hsMonth">₹0</b></div>
+          <div class="stat"><small>Bills (Month)</small><b id="hsBills">0</b></div>
+        </div>
+        <div class="search"><span class="si" data-ic="search"></span><input id="hq" class="inp" placeholder="Search name, mobile or bill no" autocomplete="off" style="padding-right:14px"></div>
+        <div id="hList"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="paybar" id="paybar">
+    <div class="wrap">
+      <div class="pb-l"><div class="pb-net" id="pbNet">₹0</div><div class="pb-sub" id="pbSub">No items</div></div>
+      <button class="btn btn-primary" id="genBtn">Generate Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCANNER ============ -->
+<div id="scan" class="scan hidden">
+  <div class="scan-top">
+    <button class="icon-btn light" id="scanClose" aria-label="Close"></button>
+    <div class="smode" id="smode"><button data-m="P">Product</button><button data-m="S">Spare Part</button></div>
+    <button class="icon-btn light torch" id="torchBtn" aria-label="Flash"></button>
+  </div>
+  <div id="reader"></div>
+  <div class="scan-hint" id="scanHint">Point the camera at the barcode / QR — keep scanning, items add automatically</div>
+  <div class="scan-bottom">
+    <div class="scan-last" id="scanLast">Ready to scan</div>
+    <button class="btn btn-primary btn-block" id="scanDone">Done · <span id="scanCnt">0</span> scanned</button>
+  </div>
+</div>
+
+<!-- ============ PICKER (unknown code) ============ -->
+<div id="pick" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-h"><b id="pkTitle">Select item</b><button class="icon-btn" data-close="pick" data-ic="x"></button></div>
+    <div class="muted small">Scanned code: <span class="pk-code" id="pkCode"></span></div>
+    <div class="search" style="margin:12px 0 0"><span class="si" data-ic="search"></span><input id="pkQ" class="inp" placeholder="Search model / item name" autocomplete="off" style="padding-right:14px"></div>
+    <div class="pk-list" id="pkList"></div>
+    <div class="manual">
+      <div class="card-h" style="margin-bottom:8px">Or enter manually</div>
+      <label class="fld"><span>Variant</span><input id="mnName" placeholder="e.g. AKAI 43&quot; Smart TV"></label>
+      <div class="manual grid3" style="border:0;padding:0">
+        <label class="fld"><span>Brand</span><input id="mnVar" placeholder="optional"></label>
+        <label class="fld"><span>MRP (₹)</span><input id="mnMrp" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <button class="btn btn-dark btn-block" id="mnAdd">Add item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MENU ============ -->
+<div id="menu" class="modal hidden">
+  <div class="sheet">
+    <div class="sheet-h"><b>Menu</b><button class="icon-btn" data-close="menu" data-ic="x"></button></div>
+    <div class="dcard"><b id="mnDName"></b><span id="mnDInfo"></span></div>
+    <button class="mi" id="miSheet"><span class="mi-i" data-ic="sheet"></span><span>My Google Sheet<small id="miSheetSub">All your customers &amp; sales</small></span></button>
+    <button class="mi" id="miSync"><span class="mi-i" data-ic="refresh"></span><span>Sync now<small id="miSyncSub"></small></span></button>
+    <button class="mi" id="miCat"><span class="mi-i" data-ic="box"></span><span>Refresh product list<small id="miCatSub"></small></span></button>
+    <button class="mi" id="miWA"><span class="mi-i" data-ic="chat"></span><span>Auto-open WhatsApp<small>Opens customer chat right after bill</small></span><span class="tg" id="tgWA"></span></button>
+    <button class="mi" id="miBeep"><span class="mi-i" data-ic="bell"></span><span>Scan beep &amp; vibrate</span><span class="tg" id="tgBeep"></span></button>
+    <button class="mi hidden" id="miInstall"><span class="mi-i" data-ic="download"></span><span>Install app on this phone<small>Opens like an app, works offline</small></span></button>
+    <button class="mi danger" id="miLogout"><span class="mi-i" data-ic="logout"></span><span>Log out from this phone</span></button>
+  </div>
+</div>
+
+<!-- ============ BILL READY ============ -->
+<div id="billM" class="full hidden">
+  <div class="bm-head">
+    <button class="icon-btn" id="bmBack" data-ic="back" aria-label="Back"></button>
+    <div class="t"><b>E-Bill ready</b><small id="bmNo"></small></div>
+    <span class="okb" id="bmSaved">Saved</span>
+  </div>
+  <div class="bm-body"><div class="bill-fit" id="bmWrap"></div></div>
+  <div class="bm-actions"><div class="in">
+    <button class="btn btn-wa btn-block" id="bmWA"><span data-ic="chat"></span>Send on WhatsApp</button>
+    <div class="row4">
+      <button id="bmPDF"><span data-ic="download"></span>PDF</button>
+      <button id="bmImg"><span data-ic="image"></span>Image</button>
+      <button id="bmShare"><span data-ic="share"></span>Share</button>
+      <button id="bmNew"><span data-ic="plus"></span>New Bill</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ CUSTOMER BILL VIEWER (opened from WhatsApp link) ============ -->
+<div id="viewer" class="hidden">
+  <div class="vw-top"><div class="brand-sm">AKAI <b>DISTRIBUTORS</b></div><span class="chip">E-BILL</span></div>
+  <div class="vw-body"><div class="bill-fit" id="vwWrap"></div></div>
+  <div class="vw-actions"><div class="in row2">
+    <button id="vwPDF" style="background:var(--red);color:#fff"><span data-ic="download"></span>Download PDF</button>
+    <button id="vwImg"><span data-ic="image"></span>Save Image</button>
+  </div></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   SETTINGS — edit these, nothing else is required
+   ===================================================================== */
+const CONFIG = {
+  // 1) Paste your Apps Script Web App URL here (ends with /exec)
+  API_URL: '',
+
+  // 2) Your details — printed on every e-bill
+  DISTRIBUTOR: {
+    name: 'AKAI Distributors',
+    tagline: 'Authorised Distributor · AKAI Consumer Electronics',
+    address: 'Shop No. 00, Your Market Name, Your City, State – 000000',
+    phone: '+91 98000 00000',
+    email: '',              // optional, leave '' to hide
+    gstin: ''               // optional, leave '' to hide
+  },
+
+  // 3) Bill wording
+  BILL: {
+    title: 'E-BILL',
+    notes: [
+      'All prices are MRP inclusive of all taxes.',
+      'Warranty as per AKAI terms & conditions. Please keep this e-bill for warranty / service claims.',
+      'For service support, contact your dealer or AKAI Distributors.'
+    ],
+    thanks: 'Thank you for choosing AKAI!',
+    footer: 'This is a computer-generated e-bill and does not require a physical signature.'
+  },
+
+  COUNTRY_CODE: '91',
+  QUICK_DISCOUNTS: [0, 5, 10, 15, 20],   // % chips
+  QUICK_FLAT: [500, 1000, 2000, 5000],    // ₹ chips
+
+  // Scanning rule: the scanned code must match column A EXACTLY (recommended).
+  // Set true only if TV serial-number barcodes CONTAIN the model code and you want them matched too.
+  MATCH_CODE_INSIDE_SERIAL: false
+};
+
+/* Sample product list — used only until your PRODUCTS sheet is connected */
+const DEMO_CATALOG = [
+  // [ EAN / UID (A) , Variant (B) , (unused) , MRP (UCP) (D) , Type , Brand (F) ]
+  ['1001581824S/P', '1001581824S/P', '', 1275, '', 'AP'],
+  ['1001715022SQ/P', '1001715022SQ/P', '', 1295, '', 'AP'],
+  ['1001715122SQ/P', '1001715122SQ/P', '', 1295, '', 'AP']
+];
+
+/* =====================================================================
+   CORE HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn('storage', e); } }
+};
+const ICONS = {
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  tv:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  flash:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sheet:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  chat:'<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'
+};
+const ic = (n, s=20) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${ICONS[n]||''}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = n => Math.round((+n + Number.EPSILON) * 100) / 100;
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+const digits = v => String(v ?? '').replace(/\D/g, '');
+const phone10 = v => { let d = digits(v); if (d.length > 10 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1); return d.slice(-10); };
+const money = n => '₹' + (+n || 0).toLocaleString('en-IN', { minimumFractionDigits: (+n % 1) ? 2 : 0, maximumFractionDigits: 2 });
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const niceDate = s => { const [y,m,d] = s.split('-'); return `${d}-${m}-${y}`; };
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function paintIcons(root = document){ root.querySelectorAll('[data-ic]').forEach(el => { if (!el.dataset.icDone){ el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic, el.classList.contains('ico') ? 22 : 20)); el.dataset.icDone = 1; } }); }
+
+function toast(msg, type = '', ms = 2200){
+  const t = document.createElement('div'); t.className = 'tst ' + type; t.textContent = msg;
+  const box = $('toast'); box.appendChild(t); while (box.children.length > 2) box.firstChild.remove();
+  setTimeout(() => t.remove(), ms);
+}
+
+const _scripts = {};
+function loadScript(src){
+  return _scripts[src] || (_scripts[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = res; s.onerror = () => { delete _scripts[src]; rej(new Error('Could not load ' + src)); };
+    document.head.appendChild(s);
+  }));
+}
+const CDN = {
+  qr:  'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
+  h2c: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  pdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+};
+
+/* =====================================================================
+   MONEY MATHS (discount auto-calculated on MRP)
+   ===================================================================== */
+function calc(items, dType, dVal){
+  const lines = items.map(i => ({ ...i, qty: Math.max(1, +i.qty || 1), mrp: r2(num(i.mrp)) }));
+  lines.forEach(l => l.gross = r2(l.mrp * l.qty));
+  const gross = r2(lines.reduce((a, l) => a + l.gross, 0));
+  const v = Math.max(0, num(dVal));
+  let disc = dType === '%' ? gross * Math.min(v, 100) / 100 : Math.min(v, gross);
+  disc = r2(disc);
+  let acc = 0;
+  lines.forEach((l, i) => {
+    const d = i === lines.length - 1 ? r2(disc - acc) : (gross ? r2(disc * l.gross / gross) : 0);
+    acc = r2(acc + d); l.disc = d; l.amount = r2(l.gross - d);
+  });
+  const net = r2(gross - disc);
+  const payable = Math.round(net);
+  return { lines, gross, disc, net, payable, roundOff: r2(payable - net), qty: lines.reduce((a, l) => a + l.qty, 0), pct: gross ? r2(disc * 100 / gross) : 0 };
+}
+function inWords(n){
+  n = Math.round(Math.abs(n)); if (!n) return 'Rupees Zero Only';
+  const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const t = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two = x => x < 20 ? a[x] : t[Math.floor(x/10)] + (x % 10 ? ' ' + a[x % 10] : '');
+  const three = x => x >= 100 ? a[Math.floor(x/100)] + ' Hundred' + (x % 100 ? ' ' + two(x % 100) : '') : two(x);
+  const out = []; const cr = Math.floor(n / 1e7); n %= 1e7; const lk = Math.floor(n / 1e5); n %= 1e5; const th = Math.floor(n / 1e3); n %= 1e3;
+  if (cr) out.push(three(cr) + ' Crore'); if (lk) out.push(two(lk) + ' Lakh'); if (th) out.push(two(th) + ' Thousand'); if (n) out.push(three(n));
+  return 'Rupees ' + out.join(' ') + ' Only';
+}
+
+/* =====================================================================
+   E-BILL TEMPLATE  (change layout / wording here)
+   ===================================================================== */
+function billHTML(b){
+  const D = CONFIG.DISTRIBUTOR, B = CONFIG.BILL;
+  const c = calc(b.items, b.dType, b.dVal);
+  const rows = c.lines.map((l, i) => {
+    const meta = [l.brand ? 'Brand: ' + l.brand : '', l.code && normCode(l.code) !== normCode(l.name) ? 'EAN/UID: ' + l.code : '', l.variant, l.serial ? 'S/N: ' + l.serial : ''].filter(Boolean);
+    return `<tr><td class="c">${i+1}</td><td><div class="in">${esc(l.name)}</div><div class="id">${meta.map(esc).join(' &nbsp;·&nbsp; ')}</div></td>
+      <td class="c">${l.qty}</td><td class="r">${money(l.mrp)}</td><td class="r dc">${l.disc ? '−' + money(l.disc) : '—'}</td><td class="r b">${money(l.amount)}</td></tr>`;
+  }).join('');
+  const dLabel = c.disc ? (b.dType === '%' ? `Discount (${r2(num(b.dVal))}%)` : `Discount (${c.pct}%)`) : 'Discount';
+  const dist = [D.address, D.phone && 'Ph: ' + D.phone, D.email, D.gstin && 'GSTIN: ' + D.gstin].filter(Boolean).map(esc).join('<br>');
+  return `<div class="bill">
+  <div class="bh">
+    <div><div class="bn">${esc(D.name)}</div><div class="btag">${esc(D.tagline)}</div><div class="badr">${dist}</div></div>
+    <div class="bt"><h3>${esc(B.title)}</h3><table>
+      <tr><td>Bill No</td><td>${esc(b.no)}</td></tr><tr><td>Date</td><td>${niceDate(b.date)}</td></tr><tr><td>Time</td><td>${esc(b.time)}</td></tr></table></div>
+  </div>
+  <div class="parties">
+    <div class="pb"><small>Sold by · Authorised Dealer</small><b>${esc(b.dealer.name)}</b><span>Dealer Code: ${esc(b.dealer.code)}${b.dealer.phone ? ' &nbsp;·&nbsp; +91 ' + esc(b.dealer.phone) : ''}</span></div>
+    <div class="pb"><small>Billed to · Customer</small><b>${esc(b.customer.name || 'Customer')}</b><span>${b.customer.phone ? 'Mobile: +91 ' + esc(b.customer.phone) : '&nbsp;'}</span></div>
+  </div>
+  <table class="items"><thead><tr><th style="width:34px" class="c">#</th><th>Variant</th><th class="c" style="width:44px">Qty</th><th class="r" style="width:92px">MRP</th><th class="r" style="width:88px">Disc.</th><th class="r" style="width:100px">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="sum">
+    <div class="words"><b>Amount in words</b>${inWords(c.payable)}<br><span style="color:#64748B">Total items: ${c.qty}</span>${c.disc ? `<div><span class="save">You saved ${money(c.disc)} on MRP</span></div>` : ''}</div>
+    <table class="tot">
+      <tr><td>Total MRP</td><td>${money(c.gross)}</td></tr>
+      <tr class="dc"><td>${dLabel}</td><td>${c.disc ? '−' + money(c.disc) : money(0)}</td></tr>
+      ${c.roundOff ? `<tr><td>Round off</td><td>${c.roundOff > 0 ? '+' : '−'}${money(Math.abs(c.roundOff))}</td></tr>` : ''}
+      <tr><td colspan="2" style="height:6px;padding:0"></td></tr>
+      <tr class="net"><td>Net Payable</td><td>${money(c.payable)}</td></tr>
+    </table>
+  </div>
+  <ul class="notes">${B.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+  <div class="sign"><div class="thx">${esc(B.thanks)}<span>Visit again · ${esc(b.dealer.name)}</span></div>
+    <div class="sg2"><b>For ${esc(b.dealer.name)}</b><div>Authorised Signatory</div></div></div>
+  <div class="bf">${esc(B.footer)}</div>
+</div>`;
+}
+function mountBill(wrap, bill){
+  wrap.innerHTML = billHTML(bill);
+  const fit = () => { const el = wrap.firstElementChild; if (!el) return; const s = Math.min(1, wrap.clientWidth / 720); el.style.transform = `scale(${s})`; wrap.style.height = (el.offsetHeight * s) + 'px'; };
+  fit(); requestAnimationFrame(fit); wrap._fit = fit;
+}
+window.addEventListener('resize', () => { ['bmWrap','vwWrap'].forEach(id => $(id)._fit && $(id)._fit()); });
+
+/* --- share link that opens the e-bill (no server needed, works forever) --- */
+function b64e(str){ const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function b64d(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; const bin = atob(s); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function billLink(b){
+  const pack = [1, b.no, b.date, b.time, [b.dealer.name, b.dealer.code, b.dealer.phone], [b.customer.name, b.customer.phone], b.dType, num(b.dVal),
+    b.items.map(i => [i.type, i.code, i.name, i.variant || '', i.serial || '', i.qty, i.mrp, i.brand || ''])];
+  return location.origin + location.pathname + '#b=' + b64e(JSON.stringify(pack));
+}
+function unpackBill(s){
+  const p = JSON.parse(b64d(s));
+  return { no: p[1], date: p[2], time: p[3], dealer: { name: p[4][0], code: p[4][1], phone: p[4][2] }, customer: { name: p[5][0], phone: p[5][1] }, dType: p[6], dVal: p[7],
+    items: p[8].map(a => ({ type: a[0], code: a[1], name: a[2], variant: a[3], serial: a[4], qty: a[5], mrp: a[6], brand: a[7] || '' })) };
+}
+
+/* --- PDF / image (libraries load in background so this is quick) --- */
+const _canvasCache = new Map();
+async function billCanvas(bill){
+  const key = bill.no + '|' + (bill.id || '');
+  if (_canvasCache.has(key)) return _canvasCache.get(key);
+  const p = (async () => {
+    await loadScript(CDN.h2c);
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-12000px;top:0;width:720px;background:#fff;z-index:-1';
+    host.innerHTML = billHTML(bill); document.body.appendChild(host);
+    try { return await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true }); }
+    finally { host.remove(); }
+  })();
+  _canvasCache.set(key, p); p.catch(() => _canvasCache.delete(key));
+  return p;
+}
+async function billPdfBlob(bill){
+  const [cv] = await Promise.all([billCanvas(bill), loadScript(CDN.pdf)]);
+  const { jsPDF } = window.jspdf; const w = 210, h = cv.height * w / cv.width;
+  const pdf = new jsPDF({ unit: 'mm', format: [w, Math.max(h, 148)], compress: true });
+  pdf.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, w, h);
+  return pdf.output('blob');
+}
+const billFileName = (b, ext) => `AKAI-Bill-${b.no}-${(b.customer.name || 'Customer').replace(/[^\w]+/g, '_')}.${ext}`;
+function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+async function downloadPDF(bill, btn){ busy(btn, true); try { saveBlob(await billPdfBlob(bill), billFileName(bill, 'pdf')); toast('PDF downloaded', 'ok'); } catch(e){ toast('Could not create PDF — check internet once', 'warn'); } busy(btn, false); }
+async function downloadImg(bill, btn){ busy(btn, true); try { const cv = await billCanvas(bill); cv.toBlob(b => { saveBlob(b, billFileName(bill, 'png')); toast('Image saved', 'ok'); }, 'image/png'); } catch(e){ toast('Could not create image', 'warn'); } busy(btn, false); }
+async function shareBill(bill, btn){
+  busy(btn, true); let blob = null;
+  try {
+    blob = await billPdfBlob(bill); const file = new File([blob], billFileName(bill, 'pdf'), { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'AKAI e-bill ' + bill.no });
+    else { saveBlob(blob, file.name); toast('Sharing not supported here — PDF downloaded'); }
+  } catch(e){
+    if (e.name === 'AbortError') {}
+    else if (blob){ saveBlob(blob, billFileName(bill, 'pdf')); toast('PDF downloaded — attach it from Downloads'); }
+    else toast('Could not create PDF — check internet once', 'warn');
+  }
+  busy(btn, false);
+}
+function busy(btn, on){ if (!btn) return; btn.disabled = on; btn.style.opacity = on ? .5 : ''; }
+
+/* --- WhatsApp --- */
+function waText(b){
+  const c = calc(b.items, b.dType, b.dVal);
+  const list = c.lines.slice(0, 12).map((l, i) => `${i+1}. ${l.name}${l.brand ? ' (' + l.brand + ')' : ''}${l.serial ? ' (S/N ' + l.serial + ')' : ''}${l.qty > 1 ? ' × ' + l.qty : ''} — ${money(l.amount)}`).join('\n');
+  return `*AKAI Distributors*\n_Authorised Dealer: ${b.dealer.name}_\n\nDear ${b.customer.name || 'Customer'}, thank you for your purchase! 🙏\n\n*Bill No:* ${b.no}\n*Date:* ${niceDate(b.date)} ${b.time}\n\n${list}${c.lines.length > 12 ? '\n…' : ''}\n\nTotal MRP: ${money(c.gross)}${c.disc ? `\nDiscount: −${money(c.disc)}` : ''}\n*Amount Paid: ${money(c.payable)}*\n\n📄 View & download your e-bill:\n${b.link || billLink(b)}\n\nPlease keep this e-bill for warranty.`;
+}
+function openWA(b){
+  if (!b.customer.phone || b.customer.phone.length !== 10){ toast('Add a 10-digit customer mobile to send on WhatsApp', 'warn'); return false; }
+  const ph = CONFIG.COUNTRY_CODE + b.customer.phone, text = encodeURIComponent(waText(b));
+  if (isMobile) location.href = `whatsapp://send?phone=${ph}&text=${text}`;
+  else window.open(`https://wa.me/${ph}?text=${text}`, '_blank');
+  return true;
+}
+
+/* =====================================================================
+   CUSTOMER VIEWER MODE  (link opened by the customer)
+   ===================================================================== */
+function openViewer(){
+  let bill;
+  try { bill = unpackBill(location.hash.slice(3)); } catch(e){ document.body.innerHTML = '<div class="center-msg"><h2>Invalid bill link</h2><p>Please ask your dealer to resend the e-bill.</p></div>'; return; }
+  document.title = 'AKAI e-Bill ' + bill.no;
+  $('viewer').classList.remove('hidden'); paintIcons($('viewer'));
+  mountBill($('vwWrap'), bill);
+  $('vwPDF').onclick = e => downloadPDF(bill, e.currentTarget);
+  $('vwImg').onclick = e => downloadImg(bill, e.currentTarget);
+  setTimeout(() => { loadScript(CDN.h2c).catch(()=>{}); loadScript(CDN.pdf).catch(()=>{}); }, 300);
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let D = null;                                  // dealer profile
+let SET = LS.get('akai_settings', { autoWA: true, beep: true });
+let S = LS.get('akai_draft', null) || { cName: '', cPhone: '', items: [], dType: '%', dVal: '' };
+let CAT = { items: [], map: new Map() };
+let custMap = new Map();
+
+function saveDraft(){ clearTimeout(saveDraft.t); saveDraft.t = setTimeout(() => LS.set('akai_draft', S), 250); }
+
+/* --- product catalogue (cached on phone → lookups are instant) --- */
+/* Code clean-up used on BOTH the sheet codes and the scanned code, so they always compare the same way:
+   ignores upper/lower case, spaces, hidden characters from copy-paste, and Code-39 start/stop '*'. */
+function normCode(v){ return String(v ?? '').toUpperCase().replace(/[\s ​-‍⁠﻿]/g, '').replace(/^\*+|\*+$/g, ''); }
+const zKey = c => /^\d+$/.test(c) ? c.replace(/^0+/, '') || '0' : null;   // 00123 = 123 for number-only codes
+const tagOf = t => t === 'S' ? 'SPARE' : 'PRODUCT';
+function setCatalog(rows){
+  CAT.items = rows.map(r => {
+    const raw = String(r[0] ?? '').split(/[,\n;]+/).map(x => x.trim()).filter(Boolean);
+    const t = String(r[4] || '').trim();
+    const type = /spare|part|^s$/i.test(t) ? 'S' : /prod|^p$/i.test(t) ? 'P' : '';   // blank = decided by the scan button used
+    const name = String(r[1] ?? '').trim() || raw[0] || '';
+    return { codes: raw.map(normCode).filter(Boolean), code: raw[0] || '', name, variant: String(r[2] || ''), mrp: num(r[3]), type, brand: String(r[5] || '').trim(),
+      hay: (raw.join(' ') + ' ' + name + ' ' + (r[2] || '') + ' ' + (r[5] || '')).toUpperCase() };
+  }).filter(i => i.codes.length && i.name);
+  CAT.map = new Map(); CAT.zmap = new Map();
+  CAT.items.forEach(it => it.codes.forEach(c => {
+    if (!CAT.map.has(c)) CAT.map.set(c, it);                 // if a code is repeated in the sheet, the FIRST row wins
+    const z = zKey(c); if (z && !CAT.zmap.has(z)) CAT.zmap.set(z, it);
+  }));
+  const sub = $('miCatSub'); if (sub) sub.textContent = CAT.items.length + ' items' + (CONFIG.API_URL ? '' : ' (sample list)');
+}
+async function loadCatalog(force){
+  const cached = LS.get('akai_catalog', null);
+  if (!force) setCatalog(cached && cached.items ? cached.items : (CONFIG.API_URL ? [] : DEMO_CATALOG));
+  if (!CONFIG.API_URL) return;
+  try {
+    const res = await apiGet({ action: 'catalog' });
+    if (res && res.ok && Array.isArray(res.items)){
+      LS.set('akai_catalog', { ts: Date.now(), items: res.items }); setCatalog(res.items);
+      if (force) toast(`Product list updated · ${CAT.items.length} items`, 'ok');
+    }
+  } catch(e){ if (force) toast('Offline — using saved product list', 'warn'); }
+}
+function findByCode(raw){
+  const s = normCode(raw); if (!s) return null;
+  if (CAT.map.has(s)) return { item: CAT.map.get(s), exact: true };
+  const z = zKey(s); if (z && CAT.zmap.has(z)) return { item: CAT.zmap.get(z), exact: true };
+  if (!CONFIG.MATCH_CODE_INSIDE_SERIAL) return null;
+  let best = null, bl = 0;
+  for (const it of CAT.items) for (const c of it.codes) if (c.length >= 6 && c.length > bl && s.includes(c)){ best = it; bl = c.length; }
+  return best ? { item: best, exact: false } : null;
+}
+const byCode = code => CAT.map.get(normCode(code));
+/* Code not in the saved list? Ask the Google Sheet directly (catches items added a minute ago). */
+async function remoteLookup(code){
+  if (!CONFIG.API_URL || !navigator.onLine) return null;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams({ action: 'lookup', code }), { redirect: 'follow', signal: ctl.signal });
+    clearTimeout(t); const res = await r.json();
+    if (!res || !res.ok || !res.item) return null;
+    const cached = LS.get('akai_catalog', { items: [] }); cached.items = (cached.items || []).concat([res.item]); cached.ts = Date.now();
+    LS.set('akai_catalog', cached); setCatalog(cached.items);
+    setTimeout(() => loadCatalog(), 500);                     // refresh the full list in the background
+    const f = findByCode(code); return f ? f.item : null;
+  } catch(e){ return null; }
+}
+function searchCat(q, pref){
+  const toks = q.trim().toUpperCase().split(/\s+/).filter(Boolean);
+  let res = toks.length ? CAT.items.filter(it => toks.every(t => it.hay.includes(t))) : CAT.items.slice();
+  if (pref) res.sort((a, b) => (a.type === pref ? 0 : 1) - (b.type === pref ? 0 : 1));
+  return res.slice(0, 40);
+}
+
+/* =====================================================================
+   SYNC ENGINE — everything saves on the phone first (instant),
+   then goes to Google Sheets in the background with auto-retry.
+   ===================================================================== */
+async function apiGet(params){
+  const r = await fetch(CONFIG.API_URL + '?' + new URLSearchParams(params), { redirect: 'follow' });
+  return r.json();
+}
+async function apiPost(body, keepalive){
+  const txt = JSON.stringify(body);
+  const r = await fetch(CONFIG.API_URL, { method: 'POST', body: txt, redirect: 'follow', keepalive: !!keepalive && txt.length < 60000 });
+  return r.json();
+}
+function enqueue(op){ const q = LS.get('akai_queue', []); q.push(op); LS.set('akai_queue', q); setSync(); }
+let flushing = false, flushAgain = false;
+async function flush(keepalive){
+  if (!CONFIG.API_URL || !D) return setSync();
+  if (flushing){ flushAgain = true; return; }
+  const q = LS.get('akai_queue', []);
+  if (!q.length) return setSync();
+  if (!navigator.onLine) return setSync();
+  flushing = true; setSync('busy');
+  try {
+    const batch = q.slice(0, 20);
+    const res = await apiPost({ action: 'sync', dealer: { name: D.name, code: D.code, phone: D.phone }, ops: batch }, keepalive);
+    if (res && res.blocked){ showBlocked(); return; }
+    if (res && res.ok){
+      const done = new Set(res.done || batch.map(o => o.id));
+      LS.set('akai_queue', LS.get('akai_queue', []).filter(o => !done.has(o.id)));
+      const bills = LS.get('akai_bills', []); let ch = false;
+      bills.forEach(b => { if (done.has(b.id) && !b.synced){ b.synced = true; ch = true; } });
+      if (ch){ LS.set('akai_bills', bills); if (!$('vHistory').classList.contains('hidden')) renderHistory(); }
+      if (res.sheetUrl && res.sheetUrl !== D.sheetUrl){ D.sheetUrl = res.sheetUrl; LS.set('akai_dealer', D); }
+      if (LS.get('akai_queue', []).length) flushAgain = true;
+    }
+  } catch(e){ /* offline / slow — retried automatically */ }
+  finally { flushing = false; setSync(); }
+  if (flushAgain){ flushAgain = false; setTimeout(flush, 400); }
+}
+function setSync(state){
+  const el = $('syncChip'); if (!el) return;
+  const n = LS.get('akai_queue', []).length;
+  el.className = 'sync';
+  if (!CONFIG.API_URL){ el.classList.add('demo'); el.textContent = 'Demo mode'; }
+  else if (state === 'busy'){ el.classList.add('busy'); el.textContent = 'Syncing…'; }
+  else if (!navigator.onLine){ el.classList.add('off'); el.textContent = n ? `Offline · ${n} waiting` : 'Offline'; }
+  else if (n){ el.classList.add('pend'); el.textContent = `${n} to sync`; }
+  else el.textContent = 'All synced';
+  const ms = $('miSyncSub'); if (ms) ms.textContent = !CONFIG.API_URL ? 'Not connected (demo)' : n ? n + ' waiting to upload' : 'Everything is in your sheet';
+}
+window.addEventListener('online', () => flush());
+window.addEventListener('offline', () => setSync());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush(); });
+setInterval(() => { if (LS.get('akai_queue', []).length) flush(); }, 25000);
+
+/* =====================================================================
+   LOGIN (once per phone)
+   ===================================================================== */
+function showLogin(){
+  $('login').classList.remove('hidden');
+  const p = new URLSearchParams(location.search);
+  if (p.get('name')) $('lgName').value = p.get('name');
+  if (p.get('code')) $('lgCode').value = p.get('code').toUpperCase();
+  if (p.get('phone')) $('lgPhone').value = phone10(p.get('phone'));
+  $('lgPhone').oninput = e => e.target.value = digits(e.target.value).slice(0, 10);
+  $('loginForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('lgName').value.trim().replace(/\s+/g, ' '), code = $('lgCode').value.trim().toUpperCase().replace(/\s+/g, ''), ph = phone10($('lgPhone').value);
+    if (name.length < 2) return toast('Enter your dealer / shop name', 'warn');
+    if (code.length < 2) return toast('Enter your dealer code', 'warn');
+    if (ph.length !== 10) return toast('Enter a valid 10-digit mobile number', 'warn');
+    D = { name, code, phone: ph, regAt: new Date().toISOString(), sheetUrl: '' };
+    LS.set('akai_dealer', D);
+    enqueue({ id: 'reg-' + code + '-' + uid(), op: 'register', device: navigator.userAgent.slice(0, 120) });
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    $('login').classList.add('hidden'); showApp(); flush();
+    toast(`Welcome, ${name}!`, 'ok');
+  };
+}
+function showBlocked(){ ['app','login','billM','scan'].forEach(id => $(id).classList.add('hidden')); $('blocked').classList.remove('hidden'); }
+
+/* =====================================================================
+   MAIN APP
+   ===================================================================== */
+function showApp(){
+  $('app').classList.remove('hidden');
+  $('hdName').textContent = D.name; $('hdCode').textContent = D.code;
+  document.title = D.name + ' · AKAI Billing';
+  buildCustMap(); renderAll(); setSync(); paintIcons();
+  $('menuBtn').innerHTML = ic('menu', 22);
+  $('scanClose').innerHTML = ic('x', 22); $('torchBtn').innerHTML = ic('flash', 20);
+  // warm up heavy libraries in the background so scanning & PDF feel instant
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
+  idle(() => { loadScript(CDN.qr).catch(()=>{}); setTimeout(() => { loadScript(CDN.h2c).catch(()=>{}); loadScript(CDN.pdf).catch(()=>{}); }, 2500); });
+  // check dealer status + sheet link
+  if (CONFIG.API_URL) apiGet({ action: 'dealer', code: D.code, phone: D.phone }).then(r => {
+    if (!r || !r.ok) return;
+    if (r.status && /block/i.test(r.status)) return showBlocked();
+    if (r.sheetUrl){ D.sheetUrl = r.sheetUrl; LS.set('akai_dealer', D); }
+    if (r.notFound) enqueue({ id: 'reg-' + D.code + '-' + uid(), op: 'register', device: navigator.userAgent.slice(0, 120) });
+    flush();
+  }).catch(()=>{});
+}
+
+function renderAll(){
+  $('cName').value = S.cName; $('cPhone').value = S.cPhone;
+  renderDiscChips(); renderItems(); renderToday();
+}
+function renderToday(){
+  const bills = LS.get('akai_bills', []), today = ymd(new Date()), mon = today.slice(0, 7);
+  let tb = 0, ts = 0, mb = 0, msum = 0;
+  for (const b of bills){ if (b.date === today){ tb++; ts += b.net; } if (b.date.startsWith(mon)){ mb++; msum += b.net; } }
+  $('tdBills').textContent = tb; $('tdSales').textContent = money(ts);
+  $('hsToday').textContent = money(ts); $('hsMonth').textContent = money(msum); $('hsBills').textContent = mb;
+  $('tabCnt').textContent = tb;
+}
+
+/* --- items --- */
+function renderItems(){
+  const el = $('items');
+  $('itCnt').textContent = S.items.reduce((a, i) => a + (+i.qty || 1), 0);
+  $('clearBtn').classList.toggle('hidden', !S.items.length);
+  if (!S.items.length){
+    el.innerHTML = `<div class="empty">${ic('scan', 34)}<b>No items yet</b><span>Tap “Scan Product” or “Scan Spare Part”, or type a code above.</span></div>`;
+  } else {
+    el.innerHTML = S.items.map(it => `
+      <div class="it" data-k="${it.k}">
+        <div class="it-main">
+          <div class="it-name"><span class="tag ${it.type}" data-act="type" title="Tap to switch Product / Spare">${tagOf(it.type)}</span>${esc(it.name)}</div>
+          <div class="it-sub">${esc([it.brand ? 'Brand ' + it.brand : '', normCode(it.code) !== normCode(it.name) ? it.code : '', it.variant, it.serial ? 'S/N ' + it.serial : ''].filter(Boolean).join(' · '))}</div>
+          <div class="it-ctl">
+            <label class="mrp">MRP ₹<input data-act="mrp" inputmode="decimal" value="${it.mrp}"></label>
+            ${it.serial ? '<span class="qty1">Qty 1</span>' : `<div class="stepper"><button data-act="dec" aria-label="Less">−</button><span>${it.qty}</span><button data-act="inc" aria-label="More">+</button></div>`}
+          </div>
+        </div>
+        <div class="it-right"><div class="it-amt" data-amt>${money(it.mrp * it.qty)}</div><button class="icon-btn sm" data-act="del" aria-label="Remove">${ic('trash', 18)}</button></div>
+      </div>`).join('');
+  }
+  updateTotals(); saveDraft();
+}
+function updateTotals(){
+  const c = calc(S.items, S.dType, S.dVal);
+  $('pbNet').textContent = money(c.payable);
+  $('pbSub').textContent = S.items.length ? `${c.qty} item${c.qty > 1 ? 's' : ''} · MRP ${money(c.gross)}${c.disc ? ' · Disc −' + money(c.disc) : ''}` : 'No items';
+  $('dInfo').textContent = c.disc ? `Customer saves ${money(c.disc)} (${c.pct}% off MRP)` : '';
+  $('genBtn').disabled = !S.items.length;
+}
+function addItem(it, serial, mode){
+  const item = { k: uid(), type: it.type || mode || 'P', code: it.code, name: it.name, variant: it.variant || '', brand: it.brand || '', serial: serial || '', qty: 1, mrp: num(it.mrp) };
+  if (item.serial){
+    if (S.items.some(x => x.serial && x.serial.toUpperCase() === item.serial.toUpperCase())) return { dup: true, item };
+    S.items.unshift(item);
+  } else {
+    const ex = S.items.find(x => !x.serial && normCode(x.code) === normCode(item.code) && x.name === item.name);
+    if (ex){ ex.qty++; renderItems(); return { item: ex, inc: true }; }
+    S.items.unshift(item);
+  }
+  renderItems(); return { item };
+}
+/** handles a scanned / typed code. returns status for the scanner UI */
+function handleCode(raw, mode){
+  raw = String(raw || '').trim(); if (!raw) return null;
+  const f = findByCode(raw);
+  if (!f) return { unknown: true, raw };
+  const serial = !f.exact ? raw : '';
+  return addItem(f.item, serial, mode);
+}
+
+$('items').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const k = b.closest('.it').dataset.k, it = S.items.find(x => x.k === k); if (!it) return;
+  const a = b.dataset.act;
+  if (a === 'inc'){ it.qty++; renderItems(); }
+  else if (a === 'dec'){ if (it.qty > 1){ it.qty--; renderItems(); } }
+  else if (a === 'del'){ S.items = S.items.filter(x => x.k !== k); renderItems(); }
+  else if (a === 'type'){ it.type = it.type === 'S' ? 'P' : 'S'; renderItems(); }
+});
+$('items').addEventListener('input', e => {
+  if (e.target.dataset.act !== 'mrp') return;
+  const row = e.target.closest('.it'), it = S.items.find(x => x.k === row.dataset.k); if (!it) return;
+  it.mrp = num(e.target.value); row.querySelector('[data-amt]').textContent = money(it.mrp * it.qty);
+  updateTotals(); saveDraft();
+});
+$('clearBtn').onclick = () => { if (confirm('Remove all items from this bill?')){ S.items = []; renderItems(); } };
+
+/* --- customer --- */
+function buildCustMap(){ custMap = new Map(); LS.get('akai_bills', []).slice().reverse().forEach(b => { if (b.customer.phone) custMap.set(b.customer.phone, b.customer.name); }); }
+$('cName').oninput = e => { S.cName = e.target.value; saveDraft(); };
+$('cPhone').oninput = e => {
+  const v = digits(e.target.value).slice(0, 10); e.target.value = v; S.cPhone = v;
+  if (v.length === 10 && custMap.has(v) && !S.cName.trim()){ S.cName = custMap.get(v); $('cName').value = S.cName; toast('Returning customer: ' + S.cName); }
+  saveDraft();
+};
+
+/* --- discount --- */
+function renderDiscChips(){
+  $('dSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === S.dType));
+  const list = S.dType === '%' ? CONFIG.QUICK_DISCOUNTS : CONFIG.QUICK_FLAT;
+  $('dChips').innerHTML = list.map(v => `<button data-v="${v}" class="${num(S.dVal) === v && S.dVal !== '' ? 'on' : ''}">${S.dType === '%' ? v + '%' : '₹' + v.toLocaleString('en-IN')}</button>`).join('');
+  $('dVal').value = S.dVal; $('dVal').placeholder = S.dType === '%' ? '0 %' : '₹ 0';
+}
+$('dSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.dType = b.dataset.t; S.dVal = ''; renderDiscChips(); updateTotals(); saveDraft(); };
+$('dChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.dVal = b.dataset.v === '0' ? '' : b.dataset.v; renderDiscChips(); updateTotals(); saveDraft(); };
+$('dVal').oninput = e => {
+  let v = e.target.value.replace(/[^0-9.]/g, ''); if (S.dType === '%' && num(v) > 100) v = '100';
+  e.target.value = v; S.dVal = v; $('dChips').querySelectorAll('button').forEach(b => b.classList.toggle('on', v !== '' && +b.dataset.v === num(v)));
+  updateTotals(); saveDraft();
+};
+
+/* --- type-to-add search --- */
+function showSugg(){
+  const q = $('q').value.trim(), box = $('sugg');
+  if (!q){ box.classList.add('hidden'); return; }
+  const res = searchCat(q).slice(0, 8);
+  if (!res.length){ box.innerHTML = `<div class="sg"><span class="s">No match — press Add to enter “${esc(q)}” manually</span></div>`; }
+  else box.innerHTML = res.map(it => `<button class="sg" data-code="${esc(it.code)}"><span><div class="n"><span class="tag ${it.type || 'P'}">${tagOf(it.type)}</span>${esc(it.name)}</div><div class="s">${esc(it.code)}${it.brand ? ' · ' + esc(it.brand) : ''}</div></span><span class="p">${money(it.mrp)}</span></button>`).join('');
+  box.classList.remove('hidden');
+}
+$('q').oninput = showSugg;
+$('q').onfocus = showSugg;
+$('q').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); typedAdd(); } };
+$('qGo').onclick = typedAdd;
+$('sugg').onclick = e => { const b = e.target.closest('[data-code]'); if (!b) return; const it = byCode(b.dataset.code); if (it){ addItem(it, '', 'P'); flashAdded(it.name); } $('q').value = ''; $('sugg').classList.add('hidden'); };
+document.addEventListener('click', e => { if (!e.target.closest('.search')) $('sugg').classList.add('hidden'); });
+async function typedAdd(){
+  const q = $('q').value.trim(); if (!q) return;
+  $('q').value = ''; $('sugg').classList.add('hidden');
+  let r = handleCode(q, 'P');
+  const looksCode = !/\s/.test(q) && /\d/.test(q) && q.length >= 4;
+  if (r && r.unknown && looksCode && CONFIG.API_URL){
+    toast('Checking product list…', '', 1200);
+    const it = await remoteLookup(q); if (it) r = addItem(it, '', 'P');
+  }
+  if (r && r.unknown){
+    const m = searchCat(q);
+    if (m.length === 1 && !looksCode){ addItem(m[0], '', 'P'); flashAdded(m[0].name); }
+    else openPicker(q, 'P', null, !looksCode);
+  } else if (r && r.dup) toast('This serial number is already in the bill', 'warn');
+  else if (r) flashAdded(r.item.name);
+}
+function flashAdded(name){ toast('Added: ' + name, 'ok', 1400); }
+
+/* =====================================================================
+   SCANNER  (camera barcode / QR — continuous multi-scan)
+   ===================================================================== */
+let scanner = null, scanMode = 'P', scanCount = 0, scanPaused = false, torchOn = false, seen = { code: '', at: 0 }, holdCode = '', lookupBusy = false;
+async function openScanner(mode){
+  scanMode = mode; scanCount = 0; $('scanCnt').textContent = 0; setScanMode(mode);
+  $('scanLast').className = 'scan-last'; $('scanLast').textContent = 'Starting camera…';
+  $('scan').classList.remove('hidden'); $('torchBtn').classList.remove('on'); torchOn = false;
+  try {
+    await loadScript(CDN.qr);
+    if (!scanner){
+      const F = window.Html5QrcodeSupportedFormats;
+      scanner = new Html5Qrcode('reader', { verbose: false, useBarCodeDetectorIfSupported: true, experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        formatsToSupport: [F.CODE_128, F.EAN_13, F.EAN_8, F.CODE_39, F.CODE_93, F.UPC_A, F.UPC_E, F.QR_CODE, F.DATA_MATRIX] });
+    }
+    await scanner.start({ facingMode: 'environment' },
+      { fps: 15, disableFlip: true, qrbox: (w, h) => ({ width: Math.floor(Math.min(w * 0.86, 460)), height: Math.floor(Math.min(h * 0.42, 220)) }) },
+      onScan, () => {});
+    scanPaused = false; seen = { code: '', at: 0 }; holdCode = '';
+    $('scanLast').textContent = mode === 'S' ? 'Scan spare part barcodes — each scan adds instantly' : 'Scan product barcodes / serial numbers';
+  } catch(err){
+    $('scanLast').className = 'scan-last warn';
+    $('scanLast').textContent = /Permission|NotAllowed/i.test(String(err)) ? 'Camera permission denied — allow camera in browser settings.' : 'Camera could not start. Check internet once (first time) or type the code instead.';
+  }
+}
+function setScanMode(m){ scanMode = m; $('smode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }
+$('smode').onclick = e => { const b = e.target.closest('button'); if (b) setScanMode(b.dataset.m); };
+async function closeScanner(){
+  $('scan').classList.add('hidden');
+  try { if (scanner && scanner.isScanning) await scanner.stop(); } catch(e){}
+}
+function beep(ok = true){
+  if (!SET.beep) return;
+  try { navigator.vibrate && navigator.vibrate(ok ? 35 : [60, 40, 60]); } catch(e){}
+  try {
+    const A = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = ok ? 1750 : 420;
+    g.gain.setValueAtTime(0.12, A.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.currentTime + (ok ? 0.09 : 0.22));
+    o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + (ok ? 0.1 : 0.24));
+  } catch(e){}
+}
+/* Accuracy rules:
+   1) a code is accepted only after the camera reads the SAME code twice in a row (stops misreads);
+   2) holding the camera on one barcode counts it ONCE — move away and scan again to add one more. */
+function onScan(text){
+  text = String(text || '').trim(); if (!text || scanPaused || lookupBusy) return;
+  const now = Date.now();
+  const steady = seen.code === text && now - seen.at < 900;
+  seen = { code: text, at: now };
+  if (!steady){ if (holdCode === text) holdCode = ''; return; }   // first read → wait for confirmation
+  if (holdCode === text) return;                                  // this barcode is already counted
+  holdCode = text; processScan(text);
+}
+async function processScan(text){
+  const box = $('scanLast');
+  let r = handleCode(text, scanMode);
+  if (!r) return;
+  if (r.unknown && CONFIG.API_URL && navigator.onLine){
+    lookupBusy = true; box.className = 'scan-last'; box.textContent = 'Checking product list for ' + text + '…';
+    const it = await remoteLookup(text); lookupBusy = false;
+    if (it) r = addItem(it, '', scanMode);
+  }
+  if (r.unknown){
+    beep(false); scanPaused = true; try { scanner.pause(true); } catch(e){}
+    box.className = 'scan-last warn'; box.textContent = 'Not in product list: ' + text;
+    openPicker(text, scanMode, () => { scanPaused = false; holdCode = text; try { scanner.resume(); } catch(e){} });
+    return;
+  }
+  if (r.dup){ beep(false); box.className = 'scan-last warn'; box.textContent = 'Already added: ' + (r.item.serial || r.item.name); return; }
+  beep(true); scanCount++; $('scanCnt').textContent = scanCount;
+  box.className = 'scan-last flash';
+  box.innerHTML = `${ic('check', 18)} <span><b>${esc(r.item.name)}</b> · ${money(r.item.mrp)}${r.item.serial ? ' · S/N ' + esc(r.item.serial) : r.inc ? ' · Qty ' + r.item.qty : ''}</span>`;
+  setTimeout(() => box.classList.remove('flash'), 600);
+}
+$('scanClose').onclick = closeScanner;
+$('scanDone').onclick = () => { closeScanner(); if (scanCount) toast(`${scanCount} item${scanCount > 1 ? 's' : ''} added`, 'ok'); };
+$('torchBtn').onclick = async () => {
+  try { torchOn = !torchOn; await scanner.applyVideoConstraints({ advanced: [{ torch: torchOn }] }); $('torchBtn').classList.toggle('on', torchOn); }
+  catch(e){ torchOn = false; toast('Flash not supported on this phone', 'warn'); }
+};
+document.querySelectorAll('[data-scan]').forEach(b => b.onclick = () => openScanner(b.dataset.scan));
+
+/* --- picker for codes not in the product list --- */
+let pickCtx = null;
+function openPicker(raw, mode, onDone, typed){
+  pickCtx = { raw, mode, onDone, typed: !!typed };
+  $('pkTitle').textContent = typed ? 'Select item' : mode === 'S' ? 'Which spare part is this?' : 'Which product is this?';
+  $('pkCode').parentNode.classList.toggle('hidden', !!typed);
+  $('pkCode').textContent = raw; $('pkQ').value = typed ? raw : ''; $('mnName').value = typed ? raw : ''; $('mnVar').value = ''; $('mnMrp').value = '';
+  renderPick(); $('pick').classList.remove('hidden');
+}
+function renderPick(){
+  const res = searchCat($('pkQ').value, pickCtx.mode);
+  $('pkList').innerHTML = res.length ? res.map(it => `<button class="sg" data-code="${esc(it.code)}"><span><div class="n"><span class="tag ${it.type || 'P'}">${tagOf(it.type)}</span>${esc(it.name)}</div><div class="s">${esc(it.code)}${it.brand ? ' · ' + esc(it.brand) : ''}</div></span><span class="p">${money(it.mrp)}</span></button>`).join('')
+    : '<div class="sg"><span class="s">No match — enter manually below</span></div>';
+}
+function closePicker(){ $('pick').classList.add('hidden'); const cb = pickCtx && pickCtx.onDone; pickCtx = null; cb && cb(); }
+$('pkQ').oninput = renderPick;
+$('pkList').onclick = e => {
+  const b = e.target.closest('[data-code]'); if (!b) return; const it = byCode(b.dataset.code); if (!it) return;
+  const raw = pickCtx.raw, serial = !pickCtx.typed && (it.type || pickCtx.mode) === 'P' && !it.codes.includes(normCode(raw)) ? raw : '';
+  const r = addItem(it, serial, pickCtx.mode); if (r.dup) toast('Already added', 'warn'); else { beep(true); scanCount++; $('scanCnt').textContent = scanCount; flashAdded(it.name); }
+  closePicker();
+};
+$('mnAdd').onclick = () => {
+  const name = $('mnName').value.trim(), mrp = num($('mnMrp').value);
+  if (!name) return toast('Enter the variant', 'warn');
+  if (!mrp) return toast('Enter the MRP', 'warn');
+  const m = pickCtx.mode, raw = pickCtx.typed ? '' : pickCtx.raw;
+  addItem({ type: m, code: raw || 'MANUAL', name, brand: $('mnVar').value.trim(), mrp }, '');
+  beep(true); scanCount++; $('scanCnt').textContent = scanCount; flashAdded(name); closePicker();
+};
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.dataset.close === 'pick' ? closePicker() : $(b.dataset.close).classList.add('hidden'));
+['pick', 'menu'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) id === 'pick' ? closePicker() : $(id).classList.add('hidden'); }));
+
+/* =====================================================================
+   GENERATE BILL  → saved instantly, WhatsApp opens, sheet updates in background
+   ===================================================================== */
+function nextBillNo(d){
+  const day = String(d.getFullYear()).slice(2) + pad(d.getMonth()+1) + pad(d.getDate());
+  const seq = LS.get('akai_seq', { day: '', n: 0 }); if (seq.day !== day){ seq.day = day; seq.n = 0; }
+  seq.n++; LS.set('akai_seq', seq);
+  return `${D.code}-${day}-${String(seq.n).padStart(3, '0')}`;
+}
+$('genBtn').onclick = () => {
+  if (!S.items.length) return toast('Scan or add at least one item', 'warn');
+  const ph = digits(S.cPhone);
+  if (ph && ph.length !== 10) return toast('Customer mobile must be 10 digits', 'warn');
+  if (S.items.some(i => !num(i.mrp))) return toast('One item has MRP 0 — please enter MRP', 'warn');
+  const now = new Date();
+  const bill = { id: D.code + '-' + uid(), no: nextBillNo(now), date: ymd(now), time: hm(now), ts: now.getTime(),
+    dealer: { name: D.name, code: D.code, phone: D.phone }, customer: { name: S.cName.trim().replace(/\s+/g, ' ') || 'Customer', phone: ph },
+    items: S.items.map(({ k, ...r }) => ({ ...r, qty: +r.qty || 1, mrp: num(r.mrp) })), dType: S.dType, dVal: num(S.dVal) };
+  const c = calc(bill.items, bill.dType, bill.dVal);
+  Object.assign(bill, { gross: c.gross, disc: c.disc, net: c.payable, qty: c.qty, synced: false });
+  bill.link = billLink(bill);
+
+  // 1) open WhatsApp first (must happen inside the tap)
+  const waOpened = SET.autoWA && ph ? openWA(bill) : false;
+
+  // 2) save on phone + queue for Google Sheet
+  const bills = LS.get('akai_bills', []); bills.unshift({ ...bill, link: undefined }); LS.set('akai_bills', bills.slice(0, 1500));
+  enqueue({ id: bill.id, op: 'bill', bill: {
+    id: bill.id, no: bill.no, date: bill.date, time: bill.time, dealer: bill.dealer, customer: bill.customer,
+    lines: c.lines.map(l => ({ type: l.type, code: l.code, name: l.name, variant: l.variant, brand: l.brand || '', serial: l.serial, qty: l.qty, mrp: l.mrp, disc: l.disc, amount: l.amount })),
+    gross: c.gross, disc: c.disc, net: c.payable, roundOff: c.roundOff, discInfo: c.disc ? (bill.dType === '%' ? bill.dVal + '%' : '₹' + bill.dVal + ' (' + c.pct + '%)') : '', link: bill.link } });
+  flush(true);
+  if (ph) custMap.set(ph, bill.customer.name);
+
+  // 3) reset for next customer & show bill
+  S = { cName: '', cPhone: '', items: [], dType: S.dType, dVal: '' }; LS.set('akai_draft', S);
+  renderAll(); openBillModal(bill, waOpened);
+  setTimeout(() => billCanvas(bill).catch(() => {}), 700);   // pre-build PDF so download is instant
+};
+
+let curBill = null;
+function openBillModal(bill, justSent){
+  curBill = { ...bill, link: bill.link || billLink(bill) };
+  $('bmNo').textContent = `${bill.no} · ${bill.customer.name} · ${money(bill.net)}`;
+  $('bmSaved').innerHTML = ic('check', 14) + (bill.synced === false && CONFIG.API_URL ? ' Saved · syncing' : ' Saved');
+  $('billM').classList.remove('hidden');
+  mountBill($('bmWrap'), curBill);
+  $('bmWA').lastChild.textContent = justSent ? 'Send again on WhatsApp' : 'Send on WhatsApp';
+  $('bmWA').disabled = !bill.customer.phone;
+}
+$('bmWA').onclick = () => curBill && openWA(curBill);
+$('bmPDF').onclick = e => curBill && downloadPDF(curBill, e.currentTarget);
+$('bmImg').onclick = e => curBill && downloadImg(curBill, e.currentTarget);
+$('bmShare').onclick = e => curBill && shareBill(curBill, e.currentTarget);
+$('bmBack').onclick = () => $('billM').classList.add('hidden');
+$('bmNew').onclick = () => { $('billM').classList.add('hidden'); switchView('bill'); window.scrollTo(0, 0); setTimeout(() => $('cName').focus(), 50); };
+
+/* =====================================================================
+   HISTORY
+   ===================================================================== */
+function renderHistory(){
+  const q = $('hq').value.trim().toUpperCase();
+  let bills = LS.get('akai_bills', []);
+  if (q) bills = bills.filter(b => (b.no + ' ' + b.customer.name + ' ' + b.customer.phone + ' ' + b.items.map(i => i.name + ' ' + (i.serial || '')).join(' ')).toUpperCase().includes(q));
+  bills = bills.slice(0, 300);
+  if (!bills.length){ $('hList').innerHTML = `<div class="empty">${ic('sheet', 34)}<b>${q ? 'No matching bills' : 'No bills yet'}</b><span>${q ? 'Try another name or number.' : 'Bills you generate appear here instantly.'}</span></div>`; return; }
+  const today = ymd(new Date()), yd = ymd(new Date(Date.now() - 864e5));
+  let html = '', last = '';
+  for (const b of bills){
+    if (b.date !== last){ last = b.date; html += `<div class="hday">${b.date === today ? 'Today' : b.date === yd ? 'Yesterday' : niceDate(b.date)}</div>`; }
+    const syncTxt = !CONFIG.API_URL ? '' : b.synced ? `<span class="ok-t">✓ Synced</span>` : `<span class="pend-t">● Pending</span>`;
+    html += `<button class="hrow" data-id="${b.id}"><span class="hav">${esc((b.customer.name || 'C')[0].toUpperCase())}</span>
+      <span class="hm"><b>${esc(b.customer.name)}</b><span>${b.customer.phone ? '+91 ' + b.customer.phone + ' · ' : ''}${esc(b.no)} · ${b.time}</span></span>
+      <span class="ha"><b>${money(b.net)}</b>${syncTxt}</span></button>`;
+  }
+  $('hList').innerHTML = html;
+}
+$('hList').onclick = e => { const r = e.target.closest('.hrow'); if (!r) return; const b = LS.get('akai_bills', []).find(x => x.id === r.dataset.id); if (b) openBillModal(b, false); };
+$('hq').oninput = () => { clearTimeout(renderHistory.t); renderHistory.t = setTimeout(renderHistory, 120); };
+
+function switchView(v){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
+  $('vBill').classList.toggle('hidden', v !== 'bill'); $('vHistory').classList.toggle('hidden', v !== 'history');
+  $('paybar').classList.toggle('hidden', v !== 'bill');
+  if (v === 'history'){ renderToday(); renderHistory(); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchView(t.dataset.view));
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('miInstall').classList.remove('hidden'); });
+$('menuBtn').onclick = () => {
+  $('mnDName').textContent = D.name; $('mnDInfo').textContent = `Code ${D.code} · +91 ${D.phone}`;
+  $('miSheetSub').textContent = D.sheetUrl ? 'All your customers & sales' : (CONFIG.API_URL ? 'Being created — ready in a few seconds' : 'Available once connected');
+  $('tgWA').classList.toggle('on', !!SET.autoWA); $('tgBeep').classList.toggle('on', !!SET.beep);
+  setSync(); $('miCatSub').textContent = CAT.items.length + ' items' + (CONFIG.API_URL ? '' : ' (sample list)');
+  $('menu').classList.remove('hidden');
+};
+$('miSheet').onclick = () => { if (D.sheetUrl) window.open(D.sheetUrl, '_blank'); else { toast(CONFIG.API_URL ? 'Your sheet is being created — try again in a few seconds' : 'Connect the Google Sheet first (API_URL)', 'warn'); flush(); } };
+$('miSync').onclick = () => { flush(); toast(CONFIG.API_URL ? 'Syncing…' : 'Demo mode — not connected'); };
+$('miCat').onclick = () => loadCatalog(true);
+$('miWA').onclick = () => { SET.autoWA = !SET.autoWA; LS.set('akai_settings', SET); $('tgWA').classList.toggle('on', SET.autoWA); };
+$('miBeep').onclick = () => { SET.beep = !SET.beep; LS.set('akai_settings', SET); $('tgBeep').classList.toggle('on', SET.beep); };
+$('miInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('miInstall').classList.add('hidden'); };
+$('miLogout').onclick = () => {
+  const n = LS.get('akai_queue', []).length;
+  if (!confirm(n ? `${n} bill(s) are not synced yet. Log out anyway? They will be lost.` : 'Log out from this phone? You will need to enter your details again.')) return;
+  ['akai_dealer', 'akai_draft', 'akai_queue', 'akai_bills', 'akai_seq'].forEach(k => localStorage.removeItem(k)); location.reload();
+};
+
+/* =====================================================================
+   START
+   ===================================================================== */
+(function start(){
+  paintIcons();
+  if (location.hash.startsWith('#b=')) return openViewer();
+  D = LS.get('akai_dealer', null);
+  loadCatalog();
+  if (!D) showLogin(); else { showApp(); flush(); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
