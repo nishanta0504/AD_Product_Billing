@@ -1,52 +1,52 @@
-# AKAI Distributors · Dealer Billing — Setup (about 10 minutes)
+# AKAI Distributors · Dealer Billing (Watches) — Setup
 
 ## Files
-| File | Goes where |
+| File | Where it goes |
 |---|---|
-| `index.html`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png` | A new GitHub repository (GitHub Pages) |
-| `Code.gs` | Apps Script of a NEW Google Sheet (your master sheet) |
+| `index.html`, `sw.js`, `manifest.json`, `icon-192.png`, `icon-512.png` | Your GitHub repository (GitHub Pages) |
+| `Code.gs` | Apps Script of a **new** Google Sheet (your master sheet) |
 
 ## 1. Master Google Sheet
-1. Create a new blank Google Sheet named **AKAI Dealer Billing – MASTER**.
-2. Open **Extensions → Apps Script**, delete everything, paste all of `Code.gs`, then save.
-3. Choose the **setup** function and click **Run**. Allow the permissions (Sheets and Drive).
-   This creates the DASHBOARD, BILLS, BILL ITEMS, DEALERS and PRODUCTS tabs and the "AKAI Dealer Sheets" Drive folder.
-4. **Deploy → New deployment → Web app**. Set Execute as to **Me** and Who has access to **Anyone**. Click Deploy.
-5. Copy the **Web app URL** (it ends with `/exec`).
+1. Create a blank Google Sheet. Open **Extensions → Apps Script**, delete everything there, paste all of `Code.gs` and save.
+2. Choose **setup** and click **Run**. Allow the permissions it asks for (Sheets and Drive).
+   This creates exactly 5 tabs:
+   - **DASHBOARD**: live numbers, plus **⚙ BILL SETTINGS** in the yellow cells on the right.
+   - **DEALER LIST**: you fill it in. Each row has a Dealer Code, a Dealer Name, one or more mobile numbers (comma separated), and a Status (Active/Blocked).
+   - **STOCK LIST**: you fill it in. The columns are EAN / UID, Variant, Qty, MRP (UCP), stock ucp and Brand.
+   - **LOGIN INFO**: filled automatically when a dealer logs in. You can edit the name, address, pin, phone and bill start number.
+   - **SALES**: every watch sold, one row per watch. The **Bill Total** column is filled only on the first row of each bill.
+3. **Deploy → New deployment → Web app**. Set **Execute as: Me** and **Who has access: Anyone**, then click Deploy.
+4. Copy the URL that ends with `/exec`.
 
 ## 2. Website
-1. Open `index.html`. Near the top of the script, find `CONFIG`:
-   - `API_URL:` paste the `/exec` URL.
-   - `DISTRIBUTOR:` add your address, phone and GSTIN. These print on every bill.
-   - `BILL:` change the bill title, notes and thank-you line.
-2. Upload the 5 website files to a new GitHub repo and turn on **Settings → Pages**.
-3. Send dealers the Pages link. You can also prefill a dealer's details:
-   `https://YOURNAME.github.io/REPO/?code=D101&name=Sharma%20Electronics&phone=9800000000`
+1. In `index.html`, near the top of the script, paste that URL into `API_URL: ''`.
+2. Upload the 5 website files to GitHub Pages and share the link with your dealers.
+3. **Whenever you upload a new `index.html`**, change `VERSION` in `sw.js` (for example to `v4`) so phones pick up the update.
 
-## 3. Products (scan → column A → row details)
-The PRODUCTS tab uses your own layout:
+## Who can log in
+- The dealer code and mobile number must match a row in DEALER LIST. If you've filled in a dealer name there, it must match too (capital letters, spaces and dots are ignored).
+- To let a dealer use several phones, put several mobile numbers in the same cell, or add another row with the same code.
+- Setting Status to **Blocked** stops that dealer the next time the app opens or syncs.
+- Logging out and back in, or logging in on another phone, keeps the same Google Sheet and brings back the bill history.
 
-| A | B | C | D | E | F |
-|---|---|---|---|---|---|
-| **EAN / UID** (scanned) | **Variant** (on bill) | Qty | **MRP (UCP)** (price) | stock ucp (not used) | **Brand** (on bill) |
+## Bill settings (DASHBOARD → yellow cells)
+- CGST %, SGST %
+- GST calculation: **Included in MRP** takes GST out of the price. **Added on top of price** adds GST to the price.
+- Whether GST shows on the bill, the bill title, and the line under the dealer name
+- Whether EAN / UID shows on the bill
+- What happens when the same code is scanned twice
+- Discount buttons, terms lines 1–5, the thank-you line, and the WhatsApp message (`{customer} {dealer} {billno} {amount} {date}`)
+- The **GST CALCULATION CHECK** box uses the exact same maths as the app. Change the example MRP and discount to see the result.
+- Dealers' apps pick up changes within about 2 minutes.
 
-- Paste your data from row 2 down. Column A is set to plain text so codes stay exactly as typed.
-- A code that appears twice turns **red**. Keep each code only once, because the first row is the one used.
-- **Already have this data in another Google Sheet?** In `Code.gs`, set `CFG.PRODUCTS.SHEET_ID` to that sheet's ID and `TAB` to its tab name. The app then reads it directly, so there's nothing to copy.
-- If your columns are in a different order, change the `COL_…` numbers in `CFG.PRODUCTS` (A=1, B=2, …).
+## Month end
+- **Dealer (app → Month End):** the dealer picks From and To dates. A PDF downloads to their phone and those bills are cleared from **their** sheet. Your SALES tab is never cleared, and a copy of the PDF is saved in your Drive folder "AKAI Month End Reports".
+- **You (⚡ AKAI Billing → Month End…):** pick a date range and either one dealer or all dealers.
+  - With one dealer selected, you get that dealer's PDF.
+  - With all dealers selected, you get a summary PDF of each dealer's totals.
+  - Tick "Also clear…" to clear those bills from the dealer sheets as well.
 
-**How matching works (exact, no guessing)**
-- The scanned code must equal a code in column A. Capital/small letters, spaces, hidden copy-paste characters and leading zeros on number-only codes are ignored. Nothing else is.
-- A partial code (for example `1001715022SQ` instead of `1001715022SQ/P`) is **not** matched. The dealer is asked to pick the item instead.
-- The camera must read the same code twice in a row before it is accepted. Holding the camera on one barcode adds it **once**. Move away and scan again to add another unit (or press +).
-- If a code isn't in the phone's saved list, the app checks the Google Sheet live, so items you added a minute ago are found.
-- Product or Spare comes from the button the dealer used (Scan Product / Scan Spare Part). Tap the tag on an item to switch it.
-
-## Making changes later
-- **Bill layout:** edit `billHTML()` and the `.bill` CSS in `index.html`.
-- **After you update index.html:** change `VERSION` in `sw.js` (for example `v2`) so phones load the new version.
-- **Apps Script changes:** use Deploy → Manage deployments → Edit → New version, so the URL stays the same.
-
-## Admin
-- **Block or unblock a dealer:** use the menu, or change Status in DEALERS. A blocked dealer's app stops working right away.
-- **Dealer sheets:** each dealer's personal sheet link is in DEALERS → *Dealer Sheet*. All of them are in the "AKAI Dealer Sheets" Drive folder.
+## Speed with large data
+- The stock list (10,000+ rows) is saved on each phone and only downloaded again when it changes, so scans are instant.
+- New bills are added to the end of SALES without any heavy formulas, so the sheet stays fast at 10,000 or 100,000+ rows.
+- **Rebuild Dashboard** recalculates the dealer totals in LOGIN INFO. Your settings are kept.
